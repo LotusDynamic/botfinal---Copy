@@ -1,2 +1,2 @@
 TIMEOUT /T 7
-start cmd /k start.bat
+start cmd /k nogrokstart.bat

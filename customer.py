@@ -12,21 +12,24 @@ class customers:
         timestamp = now.strftime("%d-%m-%Y %H:%M:%S")
         return timestamp
 
-    def add_list(self,phoneno,name):
+    def add_list(self, phoneno, name):
         path = os.path.join("UserData", ".Allphones.data")
-        file = open(path,"a+")
+
+        # Ensure directory exists
+        os.makedirs(os.path.dirname(path), exist_ok=True)
 
         buffer = False
-        for line in file.readlines():
-            if phoneno in line:
-                buffer = True
-                pass
-            else:
-                # file.write(f"{phoneno} ({name}) \n")
-                pass
-        if not buffer:
-            file.write(f"{phoneno} ({name}) \n")
-        file.close()
+        # Open in read+append mode
+        with open(path, "a+") as file:
+            file.seek(0)  # rewind to start before reading
+            for line in file.readlines():
+                if phoneno in line:
+                    buffer = True
+                    break  # no need to keep scanning once found
+
+            if not buffer:
+                file.write(f"{phoneno} ({name})\n")
+                file.flush()
             
 
     def action(self,phoneno,content):

@@ -1,9 +1,14 @@
+import sys
+
 from setupall import *
 import setupall
 import Hash
 import restart
 
+# from main import server
+
 import functions
+import state
 
 temp = functions.templates(access_tkn=setupall.ACCESS_TOKEN,
                            phone_id=setupall.PHONE_NUMBER_ID,
@@ -258,7 +263,9 @@ def route_command(sender_id, message_body, display_name):
             (config,val,password) = configEditor.extract_change_parts(message_body)
 
             if Hash.get_hash(password) == HASH:
-                configEditor.update_env_variable(".env",config,val)
+                
+                print(configEditor.update_env_variable(config,val,".env"))
+
                 temp.Notify(sender_id,f"{config} changed...","-bot")
 
                 restart.restart(logger)
@@ -271,6 +278,12 @@ def route_command(sender_id, message_body, display_name):
         if message_body == "easter 5_4_2026":
             
             temp.Notify(sender_id,"Easter Egg!")
+        if message_body == "CREATOREMAIL":
+            
+            temp.Notify(sender_id,"Creator's email is: "+CREATOREMAIL)
+        # if message_body == "FORCE":
+        #     # sys.exit()
+        #     state.server_alive = False
         else:
             logger.thread_log_general(sender_id,
                                     reason="MSG",

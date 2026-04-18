@@ -1,9 +1,15 @@
 
 import subprocess
-import threading
+import sys,os
+# import threading
 import log
+import state
+# import webhandler
 
 restart_path = "restart.bat"
+
+# def stop_server():
+#     webhandler.server_alive = False
 
 def startnew():
     subprocess.Popen(
@@ -18,4 +24,7 @@ def restart(logger : log.log):
 
     startnew()
 
-    exit()
+    state.server_alive = False
+
+    sys.exit()
+    # os._exit(0)
