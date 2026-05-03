@@ -54,7 +54,3 @@ def webhook():
     return jsonify({"status": "ok"}), 200
 
 
-if __name__ == "__main__":
-    print( "# Process handed to Flask app. \a" )
-    webhandler.logger.thread_log_general(phone_no=0,reason="INFO", content=" Flask APP Initiated")
-    app.run(port=5000)
