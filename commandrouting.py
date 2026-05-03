@@ -4,6 +4,7 @@ from setupall import *
 import setupall
 import Hash
 import restart
+import excelmaker
 
 # from main import server
 
@@ -16,6 +17,8 @@ temp = functions.templates(access_tkn=setupall.ACCESS_TOKEN,
                            BM1=setupall.BM1,
                            BM2=setupall.BM2,
                            BM3=setupall.BM3)
+
+wb = excelmaker.ExcelMaker()
 
 def route_command(sender_id, message_body, display_name):
     # Command routing
@@ -109,7 +112,7 @@ def route_command(sender_id, message_body, display_name):
         logger.thread_log_general(sender_id,
                                     reason="MSG",
                                     content="12th")
-        logger.thread_log_inquiry(sender_id,final)
+        logger.thread_log_inquiry(sender_id, display_name=display_name, content=final)
         temp.Successful_Inquiry(sender_id,final)
 
         if "Science" in final:
@@ -130,7 +133,7 @@ def route_command(sender_id, message_body, display_name):
         logger.thread_log_general(sender_id,
                                     reason="MSG",
                                     content="11th")
-        logger.thread_log_inquiry(sender_id,final)
+        logger.thread_log_inquiry(sender_id, display_name=display_name, content=final)
         temp.Successful_Inquiry(sender_id,final)
 
         if "Science" in final:
@@ -151,7 +154,7 @@ def route_command(sender_id, message_body, display_name):
         logger.thread_log_general(sender_id,
                                     reason="MSG",
                                     content="10th")
-        logger.thread_log_inquiry(sender_id,final)
+        logger.thread_log_inquiry(sender_id, display_name=display_name, content=final)
 
 
         temp.Successful_Inquiry(sender_id,final)
@@ -168,7 +171,7 @@ def route_command(sender_id, message_body, display_name):
         logger.thread_log_general(sender_id,
                                     reason="MSG",
                                     content="9th")
-        logger.thread_log_inquiry(sender_id,final)
+        logger.thread_log_inquiry(sender_id, display_name=display_name, content=final)
         temp.Successful_Inquiry(sender_id,final)
         
         temp.Notify(COMPHONENO,
@@ -183,7 +186,7 @@ def route_command(sender_id, message_body, display_name):
         logger.thread_log_general(sender_id,
                                     reason="MSG",
                                     content="8th")
-        logger.thread_log_inquiry(sender_id,final)
+        logger.thread_log_inquiry(sender_id, display_name=display_name, content=final)
         temp.Successful_Inquiry(sender_id,final)
         
         temp.Notify(COMPHONENO,
@@ -198,7 +201,7 @@ def route_command(sender_id, message_body, display_name):
         logger.thread_log_general(sender_id,
                                     reason="MSG",
                                     content="7th")
-        logger.thread_log_inquiry(sender_id,final)
+        logger.thread_log_inquiry(sender_id, display_name=display_name, content=final)
         temp.Successful_Inquiry(sender_id,final)
         
         temp.Notify(COMPHONENO,
@@ -213,7 +216,7 @@ def route_command(sender_id, message_body, display_name):
         logger.thread_log_general(sender_id,
                                     reason="MSG",
                                     content="JEE Mains/Advance")
-        logger.thread_log_inquiry(sender_id,final)
+        logger.thread_log_inquiry(sender_id, display_name=display_name, content=final)
         temp.Successful_Inquiry(sender_id,final)
         
         temp.Notify(SCIPHONENO,
@@ -228,7 +231,7 @@ def route_command(sender_id, message_body, display_name):
         logger.thread_log_general(sender_id,
                                     reason="MSG",
                                     content="NEET")
-        logger.thread_log_inquiry(sender_id,final)
+        logger.thread_log_inquiry(sender_id, display_name=display_name, content=final)
         temp.Successful_Inquiry(sender_id,final)
         
         temp.Notify(SCIPHONENO,
@@ -243,7 +246,7 @@ def route_command(sender_id, message_body, display_name):
         logger.thread_log_general(sender_id,
                                     reason="MSG",
                                     content="MH CET")
-        logger.thread_log_inquiry(sender_id,final)
+        logger.thread_log_inquiry(sender_id, display_name=display_name, content=final)
         temp.Successful_Inquiry(sender_id,final)
         temp.Notify(SCIPHONENO,
                     content=f"{sender_id} ({display_name}) inquired for {final}",
@@ -275,6 +278,24 @@ def route_command(sender_id, message_body, display_name):
                 temp.Notify(sender_id,"password incorrect you sussy baka...",f"{config} not changed")
 
             pass
+
+        if "excel" in message_body: #change setting value password
+            (password) = configEditor.extract_excel_arg(message_body)
+
+            if Hash.get_hash(password) == HASH:
+                
+                print(f"# Excel requested by {display_name} ({sender_id})")
+
+
+
+                temp.NotifyFile(sender_id, file_path=wb.make_excel(), caption="Here is the Excel file with all inquiries.", email=CREATOREMAIL)
+
+                pass
+            else :
+                temp.Notify(sender_id,"password incorrect you sussy baka...",f"{config} not changed")
+
+            pass
+
         if message_body == "easter 5_4_2026":
             
             temp.Notify(sender_id,"Easter Egg!")

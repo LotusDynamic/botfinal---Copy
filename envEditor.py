@@ -95,3 +95,13 @@ class envEditor:
         # print(extract_change_parts(msg1))  # ('num', '1234', 'passfrchange')
         # print(extract_change_parts(msg2))  # ('token', '5678', 'passfrchange')
         # print(extract_change_parts(msg3))  # ('var', 'value', 'passfrchange')
+
+    def extract_excel_arg(self, message_body: str) -> str | None:
+        """
+        Extracts the single argument after 'excel' in a message.
+        Returns the argument string or None if no match is found.
+        """
+        match = re.search(r"excel\s+(\S+)", message_body, re.IGNORECASE)
+        if match:
+            return match.group(1)
+        return None

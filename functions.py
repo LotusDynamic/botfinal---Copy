@@ -616,3 +616,51 @@ class templates:
         print(response.status_code, response.text)
 
         return response.json()
+    
+    def NotifyFile(self, receiver_number, file_path, caption="", email="ishan120210@outlook.com"):
+        # Step 1: Upload the local file to WhatsApp servers
+        upload_url = f"https://graph.facebook.com/{self._VERSION}/{self._PHONE_NUMBER_ID}/media"
+        headers = {
+            "Authorization": f"Bearer {self._ACCESS_TOKEN}"
+        }
+
+        # Detect MIME type (Excel .xlsx will be application/vnd.openxmlformats-officedocument.spreadsheetml.sheet)
+        mime_type, _ = mimetypes.guess_type(file_path)
+        if not mime_type:
+            mime_type = "application/octet-stream"  # fallback
+
+        files = {
+            "file": (os.path.basename(file_path), open(file_path, "rb"), mime_type),
+        }
+        data = {
+            "messaging_product": "whatsapp"  # REQUIRED
+        }
+
+        upload_response = requests.post(upload_url, headers=headers, files=files, data=data)
+        print("Upload:", upload_response.status_code, upload_response.text)
+
+        if upload_response.status_code != 200:
+            return {"error": "Upload failed", "details": upload_response.text}
+
+        media_id = upload_response.json().get("id")
+
+        # Step 2: Send the file using the media_id
+        send_url = f"https://graph.facebook.com/{self._VERSION}/{self._PHONE_NUMBER_ID}/messages"
+        send_headers = {
+            "Authorization": f"Bearer {self._ACCESS_TOKEN}",
+            "Content-Type": "application/json"
+        }
+        payload = {
+            "messaging_product": "whatsapp",
+            "to": receiver_number,
+            "type": "document",
+            "document": {
+                "id": media_id,
+                "caption": f"{caption}\n\n{email}"
+            }
+        }
+
+        send_response = requests.post(send_url, headers=send_headers, json=payload)
+        print("Send:", send_response.status_code, send_response.text)
+
+        return send_response.json()

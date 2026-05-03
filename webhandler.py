@@ -49,39 +49,39 @@ def afterjsonload(data):
         except Exception as e:
             print(f"Error processing and sending message: {e}")
 
-class WebhookHandler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        # Parse query string
-        query = parse_qs(urlparse(self.path).query)
-        token = query.get("hub.verify_token", [None])[0]
-        challenge = query.get("hub.challenge", [None])[0]
+# class WebhookHandler(BaseHTTPRequestHandler):
+#     def do_GET(self):
+#         # Parse query string
+#         query = parse_qs(urlparse(self.path).query)
+#         token = query.get("hub.verify_token", [None])[0]
+#         challenge = query.get("hub.challenge", [None])[0]
 
-        if token == VERIFY_TOKEN and challenge:
-            self.send_response(200)
-            self.end_headers()
-            self.wfile.write(challenge.encode())
-        else:
-            self.send_response(403)
-            self.end_headers()
-            self.wfile.write(b"Verification failed")
+#         if token == VERIFY_TOKEN and challenge:
+#             self.send_response(200)
+#             self.end_headers()
+#             self.wfile.write(challenge.encode())
+#         else:
+#             self.send_response(403)
+#             self.end_headers()
+#             self.wfile.write(b"Verification failed")
 
 
-    def do_POST(self):
-        # Read request body
-        content_length = int(self.headers.get("Content-Length", 0))
-        body = self.rfile.read(content_length)
-        try:
-            data = json.loads(body)
-            # print("Webhook event received:", json.dumps(data, indent=2))
+#     def do_POST(self):
+#         # Read request body
+#         content_length = int(self.headers.get("Content-Length", 0))
+#         body = self.rfile.read(content_length)
+#         try:
+#             data = json.loads(body)
+#             # print("Webhook event received:", json.dumps(data, indent=2))
 
-            t = threading.Thread(target=afterjsonload, args=(data,))
+#             t = threading.Thread(target=afterjsonload, args=(data,))
 
-            t.start()
+#             t.start()
 
-        except Exception as e:
-            print("Error parsing JSON:", e)
+#         except Exception as e:
+#             print("Error parsing JSON:", e)
 
-        self.send_response(200)
-        self.end_headers()
-        self.wfile.write(b"EVENT_RECEIVED")
+#         self.send_response(200)
+#         self.end_headers()
+#         self.wfile.write(b"EVENT_RECEIVED")
 
